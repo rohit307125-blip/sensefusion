@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SenseFusion: AI for Missing-Sensor Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--ink:#14161c;--mut:#5b6270;--line:#dfe2e8;--obs:#1d4ed8;--inf:#c2410c;--bad:#b91c1c;--ok:#15803d;--truth:#8a90a0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c10;--panel:#14161c;--ink:#f2f3f6;--mut:#9aa1b0;--line:#272a33;--obs:#6aa0ff;--inf:#ff7a45;--bad:#ff5d5d;--ok:#4ade80;--truth:#6b7280;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c10;--panel:#14161c;--ink:#f2f3f6;--mut:#9aa1b0;--line:#272a33;--obs:#6aa0ff;--inf:#ff7a45;--bad:#ff5d5d;--ok:#4ade80;--truth:#6b7280;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em;font-weight:600}
+.sub{color:var(--mut);max-width:62ch;margin:0 0 4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 10px}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--obs);outline-offset:2px}
+button.primary{background:var(--obs);border-color:var(--obs);color:#fff;font-weight:500}
+button.on{border-color:var(--inf);color:var(--inf)}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--mut);font-size:13px;margin-bottom:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:26px;height:0;border-top:2px solid var(--obs)}
+.sw.d{border-top:2px dashed var(--inf)}.sw.t{border-top:1px solid var(--truth)}
+.sw.b{height:10px;width:26px;border:0;background:var(--inf);opacity:.25;border-radius:2px}
+.row{display:grid;grid-template-columns:270px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3{margin:0;font-size:16px;font-weight:600}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.val{margin:8px 0 6px;font-family:"IBM Plex Mono",monospace}
+.val b{font-size:22px;font-weight:500}
+.val small{display:block;color:var(--mut);font-size:12px;font-family:"IBM Plex Sans",sans-serif}
+.rel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:10px}
+.rel i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rel u{display:block;height:100%;background:var(--ok);width:100%;transition:width .3s}
+.rel em{font-style:normal;font-family:"IBM Plex Mono",monospace;width:34px;text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{padding:4px 9px;font-size:13px}
+canvas{width:100%;height:118px;display:block}
+.fuse{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.note{color:var(--mut);font-size:13px;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.bar i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar u{display:block;height:100%;width:0;transition:width .25s}
+.bar span{font-family:"IBM Plex Mono",monospace;font-size:13px;text-align:right}
+.verdict{margin:12px 0 4px;font-size:15px}
+.stats{color:var(--mut);font-size:13px;margin:4px 0}
+ul{list-style:none;margin:0;padding:0;font-size:13px}
+li{padding:6px 0;border-top:1px solid var(--line);color:var(--mut)}
+li b{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:500;margin-right:6px}
+@media (max-width:760px){.row,.fuse{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>SenseFusion</h1>
+<p class="sub">A factory motor is watched by four sensors. Break any of them and the system rebuilds what is missing from the rest, shows how unsure it is, and never passes a guess off as a measurement.</p>
+<div class="ctrl">
+  <button class="primary" id="demo">Run failure demo</button>
+  <button id="pause">Pause</button>
+  <label class="chk"><input type="checkbox" id="truth"> Reveal hidden truth</label>
+  <label class="chk">Motor state
+    <select id="reg"><option value="-1">Changes on its own</option><option value="0">Idle</option><option value="1">Normal</option><option value="2">Heavy load</option><option value="3">Bearing fault</option></select>
+  </label>
+</div>
+<div class="legend">
+  <span><i class="sw"></i>Observed (measured)</span>
+  <span><i class="sw d"></i>Inferred (AI estimate)</span>
+  <span><i class="sw b"></i>95% uncertainty range</span>
+  <span><i class="sw t"></i>Hidden truth</span>
+</div>
+<section id="rows"></section>
+<section class="fuse">
+  <div class="card">
+    <h2>What the system believes</h2>
+    <p class="note">Fusion weights every sensor by its reliability. Reconstructed inputs count for less because they carry wider uncertainty.</p>
+    <div id="bars"></div>
+    <p class="verdict" id="verdict"></p>
+    <p class="stats" id="alone"></p>
+    <p class="stats" id="cov"></p>
+  </div>
+  <div class="card">
+    <h2>Event log</h2>
+    <p class="note">Detection, switching and recalibration, as they happen.</p>
+    <ul id="log"></ul>
+  </div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const N=['Camera','Microphone','Vibration','Temperature'],U=['motion','dB','g','°C'];
+const MN=[0,30,0,20],MX=[1,90,2,90],NS=[.03,1.5,.06,.5],HL=160;
+const RG=[{n:'Idle',l:.1,v:0},{n:'Normal',l:.45,v:0},{n:'Heavy load',l:.85,v:0},{n:'Bearing fault',l:.5,v:.9}];
+const tT=(l,v)=>30+45*l+10*v;
+const tru=(l,v,t)=>[.1+.8*l,38+40*l+8*v,.1+.9*l*l+v,t];
+const nz=(i,x)=>(x-MN[i])/(MX[i]-MN[i]),dz=(i,z)=>MN[i]+z*(MX[i]-MN[i]);
+const BASE=NS.map((s,i)=>s/(MX[i]-MN[i]));
+const PR=RG.map(r=>tru(r.l,r.v,tT(r.l,r.v)).map((x,i)=>nz(i,x)));
+const fmt=(i,x)=>x.toFixed(i==0||i==2?2:1);
+const rn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+
+let tick=0,load=.45,vx=0,temp=52.5,reg=1,nextSw=90,auto=true,paused=false,demo=-1,cov=0,covN=0,last=null;
+const mode=['ok','ok','ok','ok'],stat=['ok','ok','ok','ok'],rel=[1,1,1,1],lost=[0,0,0,0];
+const lastObs=[null,null,null,null],lastInf=[null,null,null,null],lastSig=[0,0,0,0],flash=[0,0,0,0];
+const win=[[],[],[],[]],buf=[],logs=[];
+const H=[0,1,2,3].map(()=>({o:[],f:[],s:[],t:[],r:[]}));
+function log(t){logs.unshift('<li><b>'+(tick/4).toFixed(0)+'s</b>'+t+'</li>');if(logs.length>9)logs.pop()}
+
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+ const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+
+// Reconstruction: combine (1) regression from healthy sensors, (2) historical mean, (3) last known value.
+function rec(j,raw){
+ const n=buf.length;if(n<30)return{m:.5,s:.3};
+ const y=buf.map(r=>r[j]),mu=y.reduce((a,b)=>a+b)/n,sd=Math.sqrt(y.reduce((a,b)=>a+(b-mu)**2,0)/n);
+ const E=[{m:mu,s:sd}];
+ if(lastObs[j]!=null)E.push({m:lastObs[j],s:BASE[j]+(sd-BASE[j])*Math.min(1,lost[j]/60)});
+ const P=[0,1,2,3].filter(i=>i!=j&&stat[i]=='ok');
+ if(P.length){
+  const k=P.length+1,A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  buf.forEach((r,t)=>{const x=[1,...P.map(i=>r[i])];for(let a=0;a<k;a++){b[a]+=x[a]*y[t];for(let c=0;c<k;c++)A[a][c]+=x[a]*x[c]}});
+  for(let a=1;a<k;a++)A[a][a]+=1e-3*n;
+  const be=solve(A,b);let se=0;
+  buf.forEach((r,t)=>{const x=[1,...P.map(i=>r[i])];se+=(y[t]-x.reduce((s,v,a)=>s+v*be[a],0))**2});
+  const xn=[1,...P.map(i=>raw[i])];
+  E.push({m:xn.reduce((s,v,a)=>s+v*be[a],0),s:Math.max(Math.sqrt(se/n)*1.15,BASE[j])});
+ }
+ let W=0,M=0;E.forEach(e=>{const w=1/(e.s*e.s);W+=w;M+=w*e.m});
+ return{m:M/W,s:Math.max(Math.sqrt(1/W)*1.25,.005)};
+}
+// Bayesian fusion over motor states
+function post(inp){
+ if(inp.every(a=>!a))return PR.map(()=>.25);
+ const ll=PR.map(p=>{let l=0;inp.forEach((a,i)=>{if(!a)return;const v=a.s*a.s+.0064;l+=-.5*(a.v-p[i])**2/v-.5*Math.log(v)});return l});
+ const m=Math.max(...ll),e=ll.map(x=>Math.exp(x-m)),z=e.reduce((a,b)=>a+b);return e.map(x=>x/z);
+}
+
+function step(quiet){
+ tick++;
+ if(auto&&demo<0&&tick>=nextSw){let r;do r=Math.floor(Math.random()*4);while(r==reg);reg=r;nextSw=tick+80+(Math.random()*60|0)}
+ load+=(RG[reg].l-load)*.05;vx+=(RG[reg].v-vx)*.05;temp+=(tT(load,vx)-temp)*.03;
+ const tv=tru(load,vx,temp).map((x,i)=>nz(i,x));
+ const raw=tv.map((z,i)=>mode[i]=='lost'?null:mode[i]=='noisy'?z+rn()*BASE[i]*9+(Math.random()<.1?(Math.random()<.5?-.15:.15):0):z+rn()*BASE[i]);
+ const prev=stat.slice();
+ raw.forEach((x,i)=>{
+  if(x==null){win[i].length=0;stat[i]='lost';rel[i]=0;return}
+  const w=win[i];w.push(x);if(w.length>13)w.shift();
+  if(w.length<7){stat[i]='warmup';rel[i]=.2;return}
+  const d=[];for(let k=1;k<w.length;k++)d.push(w[k]-w[k-1]);
+  const m=d.reduce((a,b)=>a+b)/d.length,sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)**2,0)/(d.length-1))/1.414;
+  stat[i]=sd>2.5*BASE[i]?'degraded':'ok';
+  rel[i]=rel[i]*.6+Math.min(1,BASE[i]/sd)*.4;
+ });
+ if(!quiet)stat.forEach((s,i)=>{if(s==prev[i])return;
+  if(s=='lost')log(N[i]+' lost. Switching to reconstruction.');
+  else if(s=='degraded')log(N[i]+' readings too noisy. Ignoring them and reconstructing.');
+  else if(s=='ok'&&lastInf[i]!=null){const e=Math.abs(raw[i]-lastInf[i]);
+   log(N[i]+' is back. Reconstruction was off by '+fmt(i,e*(MX[i]-MN[i]))+' '+U[i]+', '+(e<=1.96*lastSig[i]?'inside':'outside')+' its stated range. Model recalibrated.');
+   flash[i]=tick+12;lastInf[i]=null}});
+ if(stat.every(s=>s=='ok')){buf.push(raw.slice());if(buf.length>240)buf.shift()}
+ const inp=[],obsOnly=[];
+ for(let i=0;i<4;i++){
+  const h=H[i];let o=null,f=null,s=null;
+  if(stat[i]=='ok'){o=raw[i];lastObs[i]=o;lost[i]=0;obsOnly[i]={v:o,s:BASE[i]/Math.max(rel[i],.3)};inp[i]=obsOnly[i]}
+  else{lost[i]++;const r=rec(i,raw);f=r.m;s=r.s;lastInf[i]=f;lastSig[i]=s;inp[i]={v:f,s};obsOnly[i]=null;
+   if(!quiet){covN++;if(Math.abs(tv[i]-f)<=1.96*s)cov++}}
+  h.o.push(o);h.f.push(f);h.s.push(s);h.t.push(tv[i]);h.r.push(stat[i]=='degraded'?raw[i]:null);
+  if(h.o.length>HL)for(const k in h)h[k].shift();
+ }
+ last={inp,obsOnly,tv,raw};
+}
+
+// ---------- UI ----------
+const rowsEl=$('#rows');
+rowsEl.innerHTML=N.map((n,i)=>`<article class="row" data-i="${i}"><div class="meta">
+<div class="top"><h3>${n}</h3><span class="badge"></span></div>
+<div class="val"><b></b><small></small></div>
+<div class="rel"><span>Reliability</span><i><u></u></i><em></em></div>
+<div class="btns"><button data-m="lost">Drop out</button><button data-m="noisy">Add noise</button><button data-m="ok">Restore</button></div>
+</div><canvas></canvas></article>`).join('');
+const rowEl=[...rowsEl.children],cv=rowEl.map(r=>r.querySelector('canvas'));
+$('#bars').innerHTML=RG.map(r=>`<div class="bar"><span style="text-align:left;font-family:inherit;font-size:14px">${r.n}</span><i><u></u></i><span></span></div>`).join('');
+
+function setMode(i,m){if(mode[i]==m)return;mode[i]=m;log(N[i]+(m=='lost'?' unplugged.':m=='noisy'?' now noisy.':' restored.'))}
+rowsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(+b.closest('.row').dataset.i,b.dataset.m);render()});
+$('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'Resume':'Pause'};
+$('#reg').onchange=e=>{const v=+e.target.value;if(v<0)auto=true;else{auto=false;reg=v}};
+$('#truth').onchange=()=>render();
+const SC={2:['r',1],12:['m',0,'lost'],40:['r',2],62:['m',1,'noisy'],100:['r',3],112:['m',2,'lost'],190:['m',0,'ok'],230:['m',1,'ok'],270:['m',2,'ok'],300:['end']};
+$('#demo').onclick=()=>{
+ if(demo>=0){endDemo();return}
+ [0,1,2,3].forEach(i=>setMode(i,'ok'));demo=0;auto=false;reg=1;
+ $('#demo').textContent='Stop demo';$('#demo').classList.add('on');log('Demo started: camera, microphone, then vibration will fail.');
+};
+function endDemo(){demo=-1;auto=$('#reg').value=='-1';if(!auto)reg=+$('#reg').value;$('#demo').textContent='Run failure demo';$('#demo').classList.remove('on')}
+function demoStep(){if(demo<0)return;demo++;const e=SC[demo];if(!e)return;
+ if(e[0]=='r')reg=e[1];else if(e[0]=='m')setMode(e[1],e[2]);else{endDemo();log('Demo finished. Everything restored.')}}
+
+function runs(a){const r=[];let k=0;while(k<a.length){if(a[k]==null){k++;continue}let e=k;while(e+1<a.length&&a[e+1]!=null)e++;r.push([k,e]);k=e+1}return r}
+function draw(i){
+ const c=cv[i],r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(c.width!=Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+ const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const W=r.width,Ht=r.height;x.clearRect(0,0,W,Ht);
+ const cs=getComputedStyle(document.documentElement),g=v=>cs.getPropertyValue(v).trim();
+ const h=H[i],n=h.o.length,X=k=>W*(HL-n+k)/(HL-1),Y=z=>Ht-6-Math.max(0,Math.min(1,z))*(Ht-12);
+ x.strokeStyle=g('--line');x.lineWidth=1;
+ for(const f of[.25,.5,.75]){x.beginPath();x.moveTo(0,Y(f));x.lineTo(W,Y(f));x.stroke()}
+ const line=(arr,a,b)=>{x.beginPath();for(let t=a;t<=b;t++)x[t==a?'moveTo':'lineTo'](X(t),Y(arr[t]));x.stroke()};
+ x.fillStyle=g('--inf')+'33';
+ runs(h.f).forEach(([a,b])=>{x.beginPath();for(let t=a;t<=b;t++)x[t==a?'moveTo':'lineTo'](X(t),Y(h.f[t]+1.96*h.s[t]));for(let t=b;t>=a;t--)x.lineTo(X(t),Y(h.f[t]-1.96*h.s[t]));x.closePath();x.fill()});
+ if($('#truth').checked){x.strokeStyle=g('--truth');x.lineWidth=1;line(h.t,0,n-1)}
+ x.fillStyle=g('--bad')+'88';h.r.forEach((v,t)=>{if(v!=null){x.beginPath();x.arc(X(t),Y(v),1.6,0,6.3);x.fill()}});
+ x.strokeStyle=g('--inf');x.lineWidth=2;x.setLineDash([5,4]);runs(h.f).forEach(([a,b])=>line(h.f,a,b));x.setLineDash([]);
+ x.strokeStyle=g('--obs');x.lineWidth=2;runs(h.o).forEach(([a,b])=>line(h.o,a,b));
+ x.fillStyle=g('--mut');x.font='10px "IBM Plex Mono",monospace';x.fillText(MX[i]+'',3,11);x.fillText(MN[i]+'',3,Ht-8);
+}
+function render(){
+ if(!last)return;
+ for(let i=0;i<4;i++){
+  const el=rowEl[i],s=stat[i],ok=s=='ok',bd=el.querySelector('.badge'),v=el.querySelector('.val b'),sm=el.querySelector('.val small');
+  const rc=ok?(tick<flash[i]?'--ok':'--obs'):'--inf';
+  bd.style.color='var('+rc+')';
+  bd.textContent=ok?(tick<flash[i]?'Recalibrated':'Observed'):s=='lost'?'Lost, inferred':s=='degraded'?'Noisy, inferred':'Recalibrating';
+  if(ok){v.textContent=fmt(i,dz(i,last.raw[i]))+' '+U[i];v.style.color='var(--obs)';sm.textContent='Measured by the sensor'}
+  else{const f=last.inp[i];v.textContent='≈ '+fmt(i,dz(i,f.v))+' ±'+fmt(i,1.96*f.s*(MX[i]-MN[i]))+' '+U[i];v.style.color='var(--inf)';sm.textContent='AI estimate, not a measurement'}
+  el.querySelector('.rel u').style.width=Math.round(rel[i]*100)+'%';
+  el.querySelector('.rel em').textContent=Math.round(rel[i]*100)+'%';
+  el.querySelectorAll('.btns button').forEach(b=>b.classList.toggle('on',b.dataset.m==mode[i]&&mode[i]!='ok'));
+  draw(i);
+ }
+ const p=post(last.inp),q=post(last.obsOnly),top=p.indexOf(Math.max(...p)),tq=q.indexOf(Math.max(...q));
+ const nInf=stat.filter(s=>s!='ok').length,nObs=4-nInf,show=$('#truth').checked;
+ [...$('#bars').children].forEach((b,i)=>{const u=b.querySelector('u');u.style.width=(p[i]*100)+'%';u.style.background=nInf?'var(--inf)':'var(--obs)';b.lastElementChild.textContent=Math.round(p[i]*100)+'%'});
+ $('#verdict').innerHTML='<b>'+RG[top].n+'</b> at '+Math.round(p[top]*100)+'% confidence, from '+nObs+' observed and '+nInf+' inferred input'+(nInf==1?'':'s')+(nInf?'. Treat this as an inference.':'.')+(show?' Actual state: <b>'+RG[reg].n+'</b>.':'');
+ $('#alone').textContent=nObs?'Using only real measurements: '+RG[tq].n+' at '+Math.round(q[tq]*100)+'%.':'No sensor is working, so measurements alone give no answer. Only the reconstruction is left.';
+ $('#cov').textContent=covN?'The stated 95% range contained the hidden truth in '+Math.round(100*cov/covN)+'% of '+covN+' inferred readings.':'No inferred readings yet.';
+ $('#log').innerHTML=logs.join('')||'<li>Nothing yet. Press Run failure demo or drop a sensor.</li>';
+}
+for(let i=0;i<110;i++)step(true);
+nextSw=tick+100;
+setInterval(()=>{if(paused)return;demoStep();step();render()},250);
+addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>
